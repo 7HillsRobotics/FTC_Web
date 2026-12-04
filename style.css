@@ -1,0 +1,613 @@
+
+/* ================================
+   GLOBAL SETTINGS
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+:root {
+    --background: #080e1a;
+    --surface: #101c30;
+    --surface-light: #172943;
+    --blue: #2684ff;
+    --yellow: #f5c542;
+    --white: #f5f7fc;
+    --gray: #a0aec0;
+}
+
+body {
+    background: var(--background);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+/* ================================
+   NAVIGATION
+================================ */
+
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 22px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(8, 14, 26, 0.85);
+    backdrop-filter: blur(15px);
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.logo span,
+.footer-logo span {
+    color: var(--yellow);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav-links a {
+    font-size: 13px;
+    color: var(--gray);
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: var(--blue);
+}
+
+.nav-links .nav-button {
+    background: var(--blue);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 5px;
+}
+
+.nav-links .nav-button:hover {
+    background: var(--yellow);
+    color: #080e1a;
+}
+
+
+/* ================================
+   HERO
+================================ */
+
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 150px 10% 100px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    z-index: 2;
+    max-width: 650px;
+    animation: slideUp 1s ease forwards;
+}
+
+.eyebrow,
+.section-label {
+    color: var(--yellow);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(48px, 8vw, 95px);
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.hero h1 span,
+.section h2 span {
+    color: var(--blue);
+}
+
+.hero-description {
+    color: var(--gray);
+    max-width: 470px;
+    line-height: 1.8;
+    margin: 25px 0 35px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.button {
+    display: inline-block;
+    padding: 15px 28px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    transition: 0.3s ease;
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+}
+
+.primary:hover {
+    background: var(--yellow);
+    color: #080e1a;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(38,132,255,0.25);
+}
+
+.secondary {
+    border: 1px solid var(--blue);
+    color: white;
+}
+
+.secondary:hover {
+    background: var(--blue);
+    transform: translateY(-5px);
+}
+
+
+/* HERO DECORATION */
+
+.hero-decoration {
+    position: absolute;
+    right: 10%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 350px;
+    height: 350px;
+}
+
+.circle {
+    position: absolute;
+    border: 2px solid rgba(38,132,255,0.3);
+    border-radius: 50%;
+    animation: rotate 15s linear infinite;
+}
+
+.circle-one {
+    inset: 0;
+}
+
+.circle-two {
+    inset: 35px;
+    border-color: rgba(245,197,66,0.4);
+    animation-direction: reverse;
+    animation-duration: 10s;
+}
+
+.circle-three {
+    inset: 75px;
+    border-style: dashed;
+}
+
+.hero-number {
+    position: absolute;
+    top: 48%;
+    width: 100%;
+    text-align: center;
+    color: var(--yellow);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+}
+
+.scroll-indicator {
+    position: absolute;
+    bottom: 30px;
+    left: 10%;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gray);
+    animation: pulse 2s infinite;
+}
+
+
+/* ================================
+   SECTIONS
+================================ */
+
+.section {
+    padding: 120px 10%;
+}
+
+.section h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(30px, 5vw, 50px);
+    margin-bottom: 30px;
+}
+
+.section-description {
+    max-width: 750px;
+    color: var(--gray);
+    line-height: 1.9;
+    margin-bottom: 50px;
+}
+
+
+/* ================================
+   STATS
+================================ */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: var(--surface);
+    padding: 35px;
+    border-left: 3px solid var(--blue);
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--yellow);
+}
+
+.stat-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 38px;
+    color: var(--blue);
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gray);
+}
+
+
+/* ================================
+   TEAMS
+================================ */
+
+.teams {
+    background: #0b1423;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.team-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+    transition: 0.4s;
+}
+
+.team-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--blue);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.team-image {
+    height: 250px;
+}
+
+.team-info {
+    padding: 35px;
+}
+
+.team-number {
+    color: var(--yellow);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.team-info h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.team-info p:not(.team-number) {
+    color: var(--gray);
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+.text-link {
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.text-link:hover {
+    color: var(--yellow);
+}
+
+
+/* ================================
+   ROBOTS
+================================ */
+
+.robot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.robot-card {
+    background: var(--surface);
+    padding: 20px;
+    transition: 0.3s;
+}
+
+.robot-card:hover {
+    transform: scale(1.02);
+}
+
+.robot-image {
+    height: 280px;
+    margin-bottom: 25px;
+}
+
+.robot-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    margin-bottom: 10px;
+}
+
+.robot-card p {
+    color: var(--gray);
+    font-size: 14px;
+}
+
+
+/* ================================
+   IMAGE PLACEHOLDERS
+================================ */
+
+.placeholder {
+    background:
+        linear-gradient(135deg, #142743, #0b1423);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px dashed rgba(38,132,255,0.5);
+    color: var(--blue);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 20px;
+}
+
+
+/* ================================
+   OUTREACH
+================================ */
+
+.outreach-banner {
+    padding: 110px 10%;
+    text-align: center;
+    background:
+        linear-gradient(135deg, #102746, #080e1a);
+}
+
+.outreach-banner h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(30px, 5vw, 48px);
+    margin-bottom: 20px;
+}
+
+.outreach-banner p:not(.eyebrow) {
+    color: var(--gray);
+    max-width: 600px;
+    line-height: 1.8;
+    margin: 0 auto 30px;
+}
+
+
+/* ================================
+   FOOTER
+================================ */
+
+footer {
+    padding: 60px 10%;
+    text-align: center;
+    background: #050a12;
+}
+
+.footer-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+footer p {
+    color: var(--gray);
+    font-size: 13px;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 30px 0;
+}
+
+.footer-links a {
+    color: var(--gray);
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.footer-links a:hover {
+    color: var(--blue);
+}
+
+.copyright {
+    padding-top: 25px;
+    border-top: 1px solid #1c293c;
+    font-size: 11px;
+}
+
+
+/* ================================
+   ANIMATIONS
+================================ */
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.4;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* ================================
+   MOBILE RESPONSIVENESS
+================================ */
+
+@media (max-width: 850px) {
+
+    .hero-decoration {
+        opacity: 0.15;
+        right: -100px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 11px;
+    }
+
+    .team-grid,
+    .robot-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 18px 5%;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-links {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .hero {
+        padding-left: 7%;
+        padding-right: 7%;
+    }
+
+    .hero h1 {
+        font-size: 46px;
+    }
+
+    .section {
+        padding: 80px 7%;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-links {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* RESPECT REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}

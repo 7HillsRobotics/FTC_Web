@@ -31,6 +31,7 @@ const createOAuth = (env: Env) => {
 	});
 };
 
+
 const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 	const provider = url.searchParams.get('provider');
 
@@ -38,11 +39,7 @@ const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 		return new Response('Invalid provider', { status: 400 });
 	}
 
-	if (!env.GITHUB_OAUTH_ID || !env.GITHUB_OAUTH_SECRET) {
-		return new Response('GitHub OAuth credentials are not configured.', {
-			status: 500,
-		});
-	}
+	const CLIENT_ID = 'Ov23lisVY9RBQ3H6XZ5R';
 
 	const repoIsPrivate =
 		env.GITHUB_REPO_PRIVATE !== undefined &&
@@ -54,14 +51,14 @@ const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 		'https://github.com/login/oauth/authorize'
 	);
 
-	authorizationUrl.searchParams.set('response_type', 'code');
-	authorizationUrl.searchParams.set('client_id', env.GITHUB_OAUTH_ID);
+	authorizationUrl.searchParams.set('client_id', CLIENT_ID);
 	authorizationUrl.searchParams.set('redirect_uri', CALLBACK_URL);
 	authorizationUrl.searchParams.set('scope', repoScope);
 	authorizationUrl.searchParams.set('state', randomHex(16));
 
 	return Response.redirect(authorizationUrl.toString(), 302);
 };
+
 
 const callbackScriptResponse = (
 	status: string,

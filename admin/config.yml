@@ -2,8 +2,8 @@ backend:
   name: github
   repo: 7HillsRobotics/FTC_Web
   branch: cloudflare
-  base_url: https://seven-hills-decap-proxy.boymeash29.workers.dev/
-  auth_endpoint: /auth
+  base_url: "https://seven-hills-decap-proxy.boymeash29.workers.dev"
+  auth_endpoint: "auth"
 
 media_folder: "images/uploads"
 public_folder: "/images/uploads"

@@ -50,34 +50,39 @@ export class OAuthClient {
 		const { tokenHost, tokenPath } = clientConfig.target;
 		const { code, redirect_uri } = options;
 
+		const body = new URLSearchParams({
+			client_id: clientConfig.id,
+			client_secret: clientConfig.secret,
+			code,
+			redirect_uri,
+		});
+
 		const response = await fetch(`${tokenHost}${tokenPath}`, {
 			method: 'POST',
 			headers: {
 				Accept: 'application/json',
-				'Content-Type': 'application/json',
+				'Content-Type': 'application/x-www-form-urlencoded',
 			},
-			body: JSON.stringify({
-				client_id: clientConfig.id,
-				client_secret: clientConfig.secret,
-				code,
-				redirect_uri,
-				grant_type: 'authorization_code',
-			}),
+			body: body.toString(),
 		});
 
-		if (!response.ok) {
+		const responseText = await response.text();
+
+		let json: TokenResponse;
+
+		try {
+			json = JSON.parse(responseText) as TokenResponse;
+		} catch {
 			throw new Error(
-				`GitHub token exchange failed with HTTP ${response.status}`,
+				`GitHub returned an unexpected response (HTTP ${response.status}).`
 			);
 		}
 
-		const json = (await response.json()) as TokenResponse;
-
-		if (!json.access_token) {
+		if (!response.ok || !json.access_token) {
 			throw new Error(
 				json.error_description ||
-					json.error ||
-					'GitHub did not return an access token.',
+				json.error ||
+				`GitHub token exchange failed with HTTP ${response.status}.`
 			);
 		}
 

@@ -1,14 +1,16 @@
+
 import { OAuthClient } from './oauth';
 
 interface Env {
 	GITHUB_OAUTH_ID: string;
 	GITHUB_OAUTH_SECRET: string;
-  GITHUB_REPO_PRIVATE?: string;
+	GITHUB_REPO_PRIVATE?: string;
 }
 
 function randomHex(bytes: number): string {
 	const buf = new Uint8Array(bytes);
 	crypto.getRandomValues(buf);
+
 	return Array.from(buf)
 		.map((b) => b.toString(16).padStart(2, '0'))
 		.join('');
@@ -26,80 +28,146 @@ const createOAuth = (env: Env) => {
 	});
 };
 
-const handleAuth = async (url: URL, env: Env) => {
+const getCallbackUrl = (url: URL): string => {
+	return `https://${url.hostname}/callback`;
+};
+
+const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 	const provider = url.searchParams.get('provider');
+
 	if (provider !== 'github') {
 		return new Response('Invalid provider', { status: 400 });
 	}
 
-  const repoIsPrivate = env.GITHUB_REPO_PRIVATE != undefined && env.GITHUB_REPO_PRIVATE !== '0';
-  const repoScope = repoIsPrivate ? 'repo,user' : 'public_repo,user';
+	if (!env.GITHUB_OAUTH_ID || !env.GITHUB_OAUTH_SECRET) {
+		return new Response('GitHub OAuth credentials are not configured.', {
+			status: 500,
+		});
+	}
+
+	const repoIsPrivate =
+		env.GITHUB_REPO_PRIVATE !== undefined &&
+		env.GITHUB_REPO_PRIVATE !== '0';
+
+	const repoScope = repoIsPrivate ? 'repo,user' : 'public_repo,user';
 
 	const oauth2 = createOAuth(env);
+
 	const authorizationUri = oauth2.authorizeURL({
-		redirect_uri: `https://${url.hostname}/callback`,
+		redirect_uri: getCallbackUrl(url),
 		scope: repoScope,
-		state: randomHex(4), // 4 bytes -> 8 hex chars
+		state: randomHex(4),
 	});
 
-	return new Response(null, { headers: { location: authorizationUri }, status: 301 });
+	return Response.redirect(authorizationUri, 302);
 };
 
-const callbackScriptResponse = (status: string, token: string) => {
+const callbackScriptResponse = (
+	status: string,
+	token: string = '',
+): Response => {
 	return new Response(
-		`
+		`<!DOCTYPE html>
 <html>
 <head>
-  <script>
-    const receiveMessage = (message) => {
-      window.opener.postMessage(
-        'authorization:github:${status}:${JSON.stringify({ token })}',
-        '*'
-      );
-      window.removeEventListener("message", receiveMessage, false);
-    }
-    window.addEventListener("message", receiveMessage, false);
-    window.opener.postMessage("authorizing:github", "*");
-  </script>
-  <body>
-    <p>Authorizing Decap...</p>
-  </body>
+	<meta charset="UTF-8">
+	<title>Decap CMS Authorization</title>
 </head>
-</html>
-`,
-		{ headers: { 'Content-Type': 'text/html' } }
+<body>
+	<p>Authorizing Decap...</p>
+	<script>
+		const status = ${JSON.stringify(status)};
+		const token = ${JSON.stringify(token)};
+
+		if (window.opener) {
+			window.opener.postMessage(
+				'authorization:github:' + status + ':' + JSON.stringify({ token }),
+				'*'
+			);
+		}
+
+		window.close();
+	</script>
+</body>
+</html>`,
+		{
+			headers: {
+				'Content-Type': 'text/html; charset=utf-8',
+				'Cache-Control': 'no-store',
+			},
+		},
 	);
 };
 
-const handleCallback = async (url: URL, env: Env) => {
+const handleCallback = async (
+	url: URL,
+	env: Env,
+): Promise<Response> => {
 	const provider = url.searchParams.get('provider');
+
 	if (provider && provider !== 'github') {
 		return new Response('Invalid provider', { status: 400 });
 	}
 
 	const code = url.searchParams.get('code');
+
 	if (!code) {
-		return new Response('Missing code', { status: 400 });
+		return new Response('Missing authorization code.', { status: 400 });
 	}
 
-	const oauth2 = createOAuth(env);
-	const accessToken = await oauth2.getToken({
-		code,
-		redirect_uri: `https://${url.hostname}/callback`,
-	});
-	return callbackScriptResponse('success', accessToken);
+	if (!env.GITHUB_OAUTH_ID || !env.GITHUB_OAUTH_SECRET) {
+		return new Response('GitHub OAuth credentials are not configured.', {
+			status: 500,
+		});
+	}
+
+	try {
+		const oauth2 = createOAuth(env);
+
+		const accessToken = await oauth2.getToken({
+			code,
+			redirect_uri: getCallbackUrl(url),
+		});
+
+		if (!accessToken) {
+			return new Response('GitHub did not return an access token.', {
+				status: 401,
+			});
+		}
+
+		return callbackScriptResponse('success', accessToken);
+	} catch (error) {
+		console.error('GitHub OAuth callback failed:', error);
+
+		return new Response('GitHub authorization failed. Please try again.', {
+			status: 500,
+		});
+	}
 };
 
 export default {
-	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+	async fetch(
+		request: Request,
+		env: Env,
+		ctx: ExecutionContext,
+	): Promise<Response> {
 		const url = new URL(request.url);
-    console.log(`url.pathname is ${url.pathname}`);
+
+		console.log(`Request received: ${url.pathname}`);
+
 		if (url.pathname === '/auth') {
 			return handleAuth(url, env);
 		}
+
 		if (url.pathname === '/callback') {
 			return handleCallback(url, env);
 		}
-		return new Response('Hello 👋');
+
+		return new Response('Decap OAuth Proxy is running.', {
+			status: 200,
+			headers: {
+				'Content-Type': 'text/plain',
+			},
+		});
 	},
 };

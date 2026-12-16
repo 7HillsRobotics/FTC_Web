@@ -1,4 +1,5 @@
-type OAuthConfig = {
+
+export type OAuthConfig = {
 	id: string;
 	secret: string;
 	target: {
@@ -8,6 +9,12 @@ type OAuthConfig = {
 	};
 };
 
+type TokenResponse = {
+	access_token?: string;
+	error?: string;
+	error_description?: string;
+};
+
 export class OAuthClient {
 	private clientConfig: OAuthConfig;
 
@@ -15,15 +22,30 @@ export class OAuthClient {
 		this.clientConfig = config;
 	}
 
-	authorizeURL(options: { redirect_uri: string; scope: string; state: string }) {
+	authorizeURL(options: {
+		redirect_uri: string;
+		scope: string;
+		state: string;
+	}): string {
 		const { clientConfig } = this;
 		const { tokenHost, authorizePath } = clientConfig.target;
 		const { redirect_uri, scope, state } = options;
 
-		return `${tokenHost}${authorizePath}?response_type=code&client_id=${clientConfig.id}&redirect_uri=${redirect_uri}&scope=${scope}&state=${state}`;
+		const params = new URLSearchParams({
+			response_type: 'code',
+			client_id: clientConfig.id,
+			redirect_uri,
+			scope,
+			state,
+		});
+
+		return `${tokenHost}${authorizePath}?${params.toString()}`;
 	}
 
-	async getToken(options: { code: string; redirect_uri: string }) {
+	async getToken(options: {
+		code: string;
+		redirect_uri: string;
+	}): Promise<string> {
 		const { clientConfig } = this;
 		const { tokenHost, tokenPath } = clientConfig.target;
 		const { code, redirect_uri } = options;
@@ -43,7 +65,22 @@ export class OAuthClient {
 			}),
 		});
 
-		const json = (await response.json()) as { access_token: string };
+		if (!response.ok) {
+			throw new Error(
+				`GitHub token exchange failed with HTTP ${response.status}`,
+			);
+		}
+
+		const json = (await response.json()) as TokenResponse;
+
+		if (!json.access_token) {
+			throw new Error(
+				json.error_description ||
+					json.error ||
+					'GitHub did not return an access token.',
+			);
+		}
+
 		return json.access_token;
 	}
 }

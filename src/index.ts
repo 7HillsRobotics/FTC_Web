@@ -7,6 +7,9 @@ interface Env {
 	GITHUB_REPO_PRIVATE?: string;
 }
 
+const CALLBACK_URL =
+	'https://seven-hills-decap-proxy.boymeash29.workers.dev/callback';
+
 function randomHex(bytes: number): string {
 	const buf = new Uint8Array(bytes);
 	crypto.getRandomValues(buf);
@@ -26,10 +29,6 @@ const createOAuth = (env: Env) => {
 			authorizePath: '/login/oauth/authorize',
 		},
 	});
-};
-
-const getCallbackUrl = (url: URL): string => {
-	return `https://${url.hostname}/callback`;
 };
 
 const handleAuth = async (url: URL, env: Env): Promise<Response> => {
@@ -54,9 +53,9 @@ const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 	const oauth2 = createOAuth(env);
 
 	const authorizationUri = oauth2.authorizeURL({
-		redirect_uri: getCallbackUrl(url),
+		redirect_uri: CALLBACK_URL,
 		scope: repoScope,
-		state: randomHex(4),
+		state: randomHex(16),
 	});
 
 	return Response.redirect(authorizationUri, 302);
@@ -126,7 +125,7 @@ const handleCallback = async (
 
 		const accessToken = await oauth2.getToken({
 			code,
-			redirect_uri: getCallbackUrl(url),
+			redirect_uri: CALLBACK_URL,
 		});
 
 		if (!accessToken) {
@@ -149,7 +148,7 @@ export default {
 	async fetch(
 		request: Request,
 		env: Env,
-		ctx: ExecutionContext,
+		_ctx: ExecutionContext,
 	): Promise<Response> {
 		const url = new URL(request.url);
 

@@ -1,0 +1,22 @@
+{
+  "intro": "We believe robotics is strongest when knowledge is shared. Our outreach connects students, families, and the wider community with engineering and STEM.",
+  "initiatives": [
+    {
+      "title": "Student Engagement",
+      "description": "We share our experience and encourage students to explore engineering, programming, and creative problem-solving.",
+      "image": ""
+    },
+    {
+      "title": "Community Events",
+      "description": "We take part in opportunities to demonstrate our work, meet other teams, and connect with our community.",
+      "image": ""
+    },
+    {
+      "title": "Knowledge Sharing",
+      "description": "We value collaboration and helping others learn from the challenges and successes of robotics.",
+      "image": ""
+    }
+  ],
+  "socialLabel": "Follow along",
+  "socialUrl": ""
+}

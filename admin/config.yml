@@ -1,0 +1,126 @@
+backend:
+  name: github
+  repo: YOUR_GITHUB_ORG/YOUR_REPOSITORY
+  branch: main
+  base_url: https://YOUR-CLOUDFLARE-WORKER.workers.dev
+  auth_endpoint: /auth
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+publish_mode: simple
+site_url: https://YOUR-SITE.pages.dev
+display_url: https://YOUR-SITE.pages.dev
+
+collections:
+  - name: "homepage"
+    label: "Homepage"
+    files:
+      - name: "homepage"
+        label: "Homepage Content"
+        file: "content/site.json"
+        format: "json"
+        fields:
+          - { label: "Brand name", name: "brand", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - { label: "Hero eyebrow", name: "heroEyebrow", widget: "string" }
+          - { label: "Hero title (HTML span allowed)", name: "heroTitle", widget: "string" }
+          - { label: "Hero description", name: "heroDescription", widget: "text" }
+          - { label: "Primary button label", name: "heroPrimaryLabel", widget: "string" }
+          - { label: "Primary button link", name: "heroPrimaryLink", widget: "string" }
+          - { label: "Secondary button label", name: "heroSecondaryLabel", widget: "string" }
+          - { label: "Secondary button link", name: "heroSecondaryLink", widget: "string" }
+          - { label: "About eyebrow", name: "aboutEyebrow", widget: "string" }
+          - { label: "About title (HTML span allowed)", name: "aboutTitle", widget: "string" }
+          - { label: "About text", name: "aboutText", widget: "text" }
+          - label: "Statistics"
+            name: "stats"
+            widget: "list"
+            fields:
+              - { label: "Value", name: "value", widget: "string" }
+              - { label: "Label", name: "label", widget: "string" }
+          - { label: "Teams eyebrow", name: "teamsEyebrow", widget: "string" }
+          - { label: "Teams title (HTML span allowed)", name: "teamsTitle", widget: "string" }
+          - label: "Teams"
+            name: "teams"
+            widget: "list"
+            fields:
+              - { label: "Team number", name: "number", widget: "string" }
+              - { label: "Team name", name: "name", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+              - { label: "Team photo", name: "image", widget: "image", required: false }
+              - { label: "Link", name: "link", widget: "string", required: false }
+              - { label: "Link label", name: "linkLabel", widget: "string", required: false }
+          - { label: "Robots eyebrow", name: "robotsEyebrow", widget: "string" }
+          - { label: "Robots title (HTML span allowed)", name: "robotsTitle", widget: "string" }
+          - { label: "Robots description", name: "robotsDescription", widget: "text" }
+          - label: "Robots"
+            name: "robots"
+            widget: "list"
+            fields:
+              - { label: "Robot/team name", name: "name", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+              - { label: "Robot photo", name: "image", widget: "image", required: false }
+          - { label: "Feature eyebrow", name: "featureEyebrow", widget: "string" }
+          - { label: "Feature title", name: "featureTitle", widget: "string" }
+          - { label: "Feature text", name: "featureText", widget: "text" }
+          - { label: "Feature button label", name: "featureButton", widget: "string" }
+          - { label: "Feature button link", name: "featureLink", widget: "string" }
+
+  - name: "gallery"
+    label: "Photo Gallery"
+    files:
+      - name: "gallery"
+        label: "Gallery Items"
+        file: "content/gallery.json"
+        format: "json"
+        fields:
+          - { label: "Gallery introduction", name: "intro", widget: "text" }
+          - label: "Photos"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Caption", name: "caption", widget: "text", required: false }
+              - { label: "Image", name: "image", widget: "image" }
+
+  - name: "news"
+    label: "News & Blog"
+    files:
+      - name: "blog"
+        label: "Blog Posts"
+        file: "content/blog.json"
+        format: "json"
+        fields:
+          - { label: "Introduction", name: "intro", widget: "text" }
+          - label: "Posts"
+            name: "posts"
+            widget: "list"
+            summary: "{{fields.date}} — {{fields.title}}"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD" }
+              - { label: "Short summary", name: "summary", widget: "text" }
+              - { label: "Cover image", name: "image", widget: "image", required: false }
+              - { label: "Article body", name: "body", widget: "text" }
+              - { label: "Published", name: "published", widget: "boolean", default: true }
+
+  - name: "outreach"
+    label: "Outreach"
+    files:
+      - name: "outreach"
+        label: "Outreach Content"
+        file: "content/outreach.json"
+        format: "json"
+        fields:
+          - { label: "Introduction", name: "intro", widget: "text" }
+          - label: "Initiatives"
+            name: "initiatives"
+            widget: "list"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+              - { label: "Image", name: "image", widget: "image", required: false }
+          - { label: "Social link label", name: "socialLabel", widget: "string", required: false }
+          - { label: "Social URL", name: "socialUrl", widget: "string", required: false }

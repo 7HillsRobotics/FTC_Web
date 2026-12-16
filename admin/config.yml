@@ -9,8 +9,8 @@ media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
 publish_mode: simple
-site_url: ftc-web.boymeash29.workers.dev
-display_url: ftc-web.boymeash29.workers.dev
+site_url: https://ftc-web.boymeash29.workers.dev
+display_url: https://ftc-web.boymeash29.workers.dev
 
 collections:
   - name: "homepage"

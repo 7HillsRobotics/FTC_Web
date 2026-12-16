@@ -107,13 +107,22 @@ const handleCallback = async (
 	const code = url.searchParams.get('code');
 
 	if (!code) {
-		return new Response('Missing authorization code.', { status: 400 });
+		const githubError = url.searchParams.get('error_description')
+			|| url.searchParams.get('error');
+
+		return new Response(
+			githubError
+				? `GitHub authorization error: ${githubError}`
+				: 'Missing authorization code.',
+			{ status: 400 },
+		);
 	}
 
 	if (!env.GITHUB_OAUTH_SECRET) {
-		return new Response('GitHub OAuth secret is not configured.', {
-			status: 500,
-		});
+		return new Response(
+			'GitHub OAuth secret is not configured.',
+			{ status: 500 },
+		);
 	}
 
 	try {
@@ -125,18 +134,29 @@ const handleCallback = async (
 		});
 
 		if (!accessToken) {
-			return new Response('GitHub did not return an access token.', {
-				status: 401,
-			});
+			return new Response(
+				'GitHub did not return an access token.',
+				{ status: 401 },
+			);
 		}
 
 		return callbackScriptResponse('success', accessToken);
 	} catch (error) {
-		console.error('GitHub OAuth callback failed:', error);
+		const message =
+			error instanceof Error ? error.message : String(error);
 
-		return new Response('GitHub authorization failed. Please try again.', {
-			status: 500,
-		});
+		console.error('GitHub OAuth callback failed:', message);
+
+		return new Response(
+			`GitHub authorization failed: ${message}`,
+			{
+				status: 500,
+				headers: {
+					'Content-Type': 'text/plain',
+					'Cache-Control': 'no-store',
+				},
+			},
+		);
 	}
 };
 

@@ -50,15 +50,17 @@ const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 
 	const repoScope = repoIsPrivate ? 'repo,user' : 'public_repo,user';
 
-	const oauth2 = createOAuth(env);
+	const authorizationUri = new URL(
+		'https://github.com/login/oauth/authorize'
+	);
 
-	const authorizationUri = oauth2.authorizeURL({
-		redirect_uri: CALLBACK_URL,
-		scope: repoScope,
-		state: randomHex(16),
-	});
+	authorizationUri.searchParams.set('response_type', 'code');
+	authorizationUri.searchParams.set('client_id', env.GITHUB_OAUTH_ID);
+	authorizationUri.searchParams.set('redirect_uri', CALLBACK_URL);
+	authorizationUri.searchParams.set('scope', repoScope);
+	authorizationUri.searchParams.set('state', randomHex(16));
 
-	return Response.redirect(authorizationUri, 302);
+	return Response.redirect(authorizationUri.toString(), 302);
 };
 
 const callbackScriptResponse = (

@@ -2,10 +2,11 @@
 import { OAuthClient } from './oauth';
 
 interface Env {
-	GITHUB_OAUTH_ID: string;
 	GITHUB_OAUTH_SECRET: string;
 	GITHUB_REPO_PRIVATE?: string;
 }
+
+const CLIENT_ID = 'Ov23lisVY9RBQ3H6XZ5R';
 
 const CALLBACK_URL =
 	'https://seven-hills-decap-proxy.boymeash29.workers.dev/callback';
@@ -21,7 +22,7 @@ function randomHex(bytes: number): string {
 
 const createOAuth = (env: Env) => {
 	return new OAuthClient({
-		id: env.GITHUB_OAUTH_ID,
+		id: CLIENT_ID,
 		secret: env.GITHUB_OAUTH_SECRET,
 		target: {
 			tokenHost: 'https://github.com',
@@ -31,15 +32,12 @@ const createOAuth = (env: Env) => {
 	});
 };
 
-
 const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 	const provider = url.searchParams.get('provider');
 
 	if (provider !== 'github') {
 		return new Response('Invalid provider', { status: 400 });
 	}
-
-	const CLIENT_ID = 'Ov23lisVY9RBQ3H6XZ5R';
 
 	const repoIsPrivate =
 		env.GITHUB_REPO_PRIVATE !== undefined &&
@@ -58,7 +56,6 @@ const handleAuth = async (url: URL, env: Env): Promise<Response> => {
 
 	return Response.redirect(authorizationUrl.toString(), 302);
 };
-
 
 const callbackScriptResponse = (
 	status: string,
@@ -113,8 +110,8 @@ const handleCallback = async (
 		return new Response('Missing authorization code.', { status: 400 });
 	}
 
-	if (!env.GITHUB_OAUTH_ID || !env.GITHUB_OAUTH_SECRET) {
-		return new Response('GitHub OAuth credentials are not configured.', {
+	if (!env.GITHUB_OAUTH_SECRET) {
+		return new Response('GitHub OAuth secret is not configured.', {
 			status: 500,
 		});
 	}

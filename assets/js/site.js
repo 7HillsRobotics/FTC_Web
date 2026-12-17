@@ -54,9 +54,9 @@ const CONTENT = {
     set("hero-primary", data.heroPrimaryLabel); const p = document.getElementById("hero-primary"); if(p) p.href=data.heroPrimaryLink || "#teams";
     set("hero-secondary", data.heroSecondaryLabel); const s = document.getElementById("hero-secondary"); if(s) s.href=data.heroSecondaryLink || "gallery.html";
     set("about-eyebrow", data.aboutEyebrow); set("about-title", data.aboutTitle, true); set("about-text", data.aboutText);
-    set("stats", this.renderStats(data.stats));
-    set("teams-eyebrow", data.teamsEyebrow); set("teams-title", data.teamsTitle, true); set("teams-cards", this.renderTeams(data.teams));
-    set("robots-eyebrow", data.robotsEyebrow); set("robots-title", data.robotsTitle, true); set("robots-description", data.robotsDescription); set("robots-cards", this.renderRobots(data.robots));
+    set("stats", this.renderStats(data.stats), true);
+    set("teams-eyebrow", data.teamsEyebrow); set("teams-title", data.teamsTitle, true); set("teams-cards", this.renderTeams(data.teams), true);
+    set("robots-eyebrow", data.robotsEyebrow); set("robots-title", data.robotsTitle, true); set("robots-description", data.robotsDescription); set("robots-cards", this.renderRobots(data.robots), true);
     set("feature-eyebrow", data.featureEyebrow); set("feature-title", data.featureTitle); set("feature-text", data.featureText);
     set("feature-button", data.featureButton); const f = document.getElementById("feature-link"); if(f) f.href=data.featureLink || "outreach.html";
     this.observeNew();
